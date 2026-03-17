@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Réservation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🚌 NavetteSN</a>
+    <a href="index.html" class="btn-ghost" style="padding:10px 20px;font-size:.9rem;">← Accueil</a>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="form-container">
+
+      <div class="form-header">
+        <span class="form-step-label">Étape 1 sur 3</span>
+        <h1>Vos informations</h1>
+        <p>Renseignez vos coordonnées pour créer votre réservation.</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="form-card">
+        <form id="inscriptionForm" novalidate>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="prenom">Prénom</label>
+              <input type="text" id="prenom" name="prenom" placeholder="Ex : Aminata" autocomplete="given-name" required />
+            </div>
+            <div class="form-group">
+              <label for="nom">Nom</label>
+              <input type="text" id="nom" name="nom" placeholder="Ex : Diallo" autocomplete="family-name" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Adresse email</label>
+            <input type="email" id="email" name="email" placeholder="aminata@exemple.com" autocomplete="email" required />
+            <p class="form-note">📧 Votre confirmation sera envoyée ici</p>
+          </div>
+
+          <div class="form-group">
+            <label for="telephone">Téléphone (WhatsApp/Wave)</label>
+            <input type="tel" id="telephone" name="telephone" placeholder="+221 77 XXX XX XX" autocomplete="tel" required />
+            <p class="form-note">📱 Format : +221 7X XXX XX XX</p>
+          </div>
+
+          <div class="form-group">
+            <label for="date_voyage">Date de voyage</label>
+            <input type="date" id="date_voyage" name="date_voyage" required />
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">
+            <span>Continuer — Choisir le lieu de départ</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Pre-fill date min = today
+    const dateInput = document.getElementById('date_voyage');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+
+    // Restore saved data
+    const saved = JSON.parse(sessionStorage.getItem('reservation') || '{}');
+    if (saved.prenom)    document.getElementById('prenom').value    = saved.prenom;
+    if (saved.nom)       document.getElementById('nom').value       = saved.nom;
+    if (saved.email)     document.getElementById('email').value     = saved.email;
+    if (saved.telephone) document.getElementById('telephone').value = saved.telephone;
+    if (saved.date_voyage) document.getElementById('date_voyage').value = saved.date_voyage;
+
+    // Validation
+    function showError(field, msg) {
+      field.classList.add('input-error');
+      let e = field.parentNode.querySelector('.error-msg');
+      if (!e) { e = document.createElement('p'); e.className = 'error-msg'; field.parentNode.appendChild(e); }
+      e.textContent = msg;
+    }
+    function clearError(field) {
+      field.classList.remove('input-error');
+      const e = field.parentNode.querySelector('.error-msg');
+      if (e) e.remove();
+    }
+
+    ['prenom','nom','email','telephone','date_voyage'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => clearError(document.getElementById(id)));
+    });
+
+    document.getElementById('inscriptionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let valid = true;
+
+      const prenom    = document.getElementById('prenom');
+      const nom       = document.getElementById('nom');
+      const email     = document.getElementById('email');
+      const telephone = document.getElementById('telephone');
+      const date      = document.getElementById('date_voyage');
+
+      if (!prenom.value.trim())    { showError(prenom, 'Le prénom est requis'); valid = false; }
+      if (!nom.value.trim())       { showError(nom, 'Le nom est requis'); valid = false; }
+      if (!email.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { showError(email, 'Email invalide'); valid = false; }
+      if (!telephone.value.match(/^\+?[0-9\s]{8,15}$/)) { showError(telephone, 'Numéro invalide'); valid = false; }
+      if (!date.value)             { showError(date, 'La date est requise'); valid = false; }
+
+      if (!valid) return;
+
+      // Save to sessionStorage
+      sessionStorage.setItem('reservation', JSON.stringify({
+        prenom:      prenom.value.trim(),
+        nom:         nom.value.trim(),
+        email:       email.value.trim(),
+        telephone:   telephone.value.trim(),
+        date_voyage: date.value
+      }));
+
+      window.location.href = 'depart.html';
+    });
+  </script>
+
+</body>
+</html>

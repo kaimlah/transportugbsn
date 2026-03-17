@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Paiement Wave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <!-- QR Code library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🚌 NavetteSN</a>
+    <a href="depart.html" class="btn-ghost" style="padding:10px 20px;font-size:.9rem;">← Retour</a>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="form-container payment-container">
+
+      <div class="form-header">
+        <span class="form-step-label">Étape 3 sur 3 — Paiement</span>
+        <h1>Payer via Wave</h1>
+        <p>Scannez le QR code ou appuyez sur le bouton pour payer.</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-step done"></div>
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+      </div>
+
+      <!-- Montant -->
+      <div class="amount-display">
+        <div class="amount-label">Montant à payer</div>
+        <div class="amount-value">2 500 <span class="amount-currency">FCFA</span></div>
+      </div>
+
+      <!-- QR Code + bouton Wave -->
+      <div class="form-card" style="margin-bottom:20px;">
+        <div class="qr-wrapper">
+          <div class="qr-code" id="qrCode"></div>
+          <p class="qr-hint">📱 Ouvrez l'app Wave → Scanner → Pointez ici</p>
+        </div>
+
+        <div style="text-align:center;margin:8px 0 20px;color:var(--text-muted);font-size:.85rem;">— ou —</div>
+
+        <a id="waveLinkBtn" href="#" target="_blank" class="wave-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
+          Payer avec Wave
+        </a>
+
+        <p style="text-align:center;font-size:.78rem;color:var(--text-muted);margin-top:8px;">Vous serez redirigé vers l'application Wave</p>
+      </div>
+
+      <!-- Récapitulatif -->
+      <div class="form-card" style="margin-bottom:24px;">
+        <h3 style="font-family:var(--font-display);font-weight:700;margin-bottom:20px;">Récapitulatif</h3>
+
+        <div class="info-row">
+          <span class="label">Passager</span>
+          <span class="value" id="summaryName">—</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Date</span>
+          <span class="value" id="summaryDate">—</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Départ</span>
+          <span class="value" id="summaryLieu">—</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Horaire</span>
+          <span class="value" id="summaryHoraire">—</span>
+        </div>
+        <div class="info-row" style="border-bottom:none;">
+          <span class="label" style="font-weight:600;color:var(--text);">Total</span>
+          <span class="value" style="color:var(--primary);font-size:1.1rem;">2 500 FCFA</span>
+        </div>
+      </div>
+
+      <!-- Bouton confirmation manuelle -->
+      <button id="confirmBtn" class="btn-primary btn-full" style="margin-bottom:12px;">
+        <span>J'ai effectué le paiement ✓</span>
+      </button>
+      <p style="text-align:center;font-size:.78rem;color:var(--text-muted);">
+        Après confirmation, vous recevrez un reçu par email.
+      </p>
+
+    </div>
+  </div>
+
+  <script>
+    const WAVE_NUMBER = '78 000 00 00'; // ← Remplacer par le vrai numéro Wave
+    const TARIF = 2500;
+
+    const data = JSON.parse(sessionStorage.getItem('reservation') || '{}');
+    if (!data.lieu_depart) window.location.href = 'depart.html';
+
+    // Remplir le récapitulatif
+    document.getElementById('summaryName').textContent    = `${data.prenom || ''} ${data.nom || ''}`;
+    document.getElementById('summaryLieu').textContent    = data.lieu_depart || '—';
+    document.getElementById('summaryHoraire').textContent = data.horaire ? `${data.horaire}` : '—';
+
+    if (data.date_voyage) {
+      const d = new Date(data.date_voyage + 'T00:00:00');
+      document.getElementById('summaryDate').textContent = d.toLocaleDateString('fr-FR', {
+        weekday:'long', year:'numeric', month:'long', day:'numeric'
+      });
+    }
+
+    // Lien Wave deeplink
+    const waveMessage = `Paiement NavetteSN - ${data.prenom} ${data.nom} - ${data.date_voyage} - Depart: ${data.lieu_depart}`;
+    const waveLink = `https://wa.me/${WAVE_NUMBER.replace(/\s/g,'')}?text=${encodeURIComponent(waveMessage)}`;
+    // En production, remplacer par le vrai lien Wave :
+    // const waveLink = `wave://pay?amount=${TARIF}&note=${encodeURIComponent(waveMessage)}`;
+    document.getElementById('waveLinkBtn').href = waveLink;
+
+    // Génération QR Code
+    const qrData = `NavetteSN|${data.prenom} ${data.nom}|${data.date_voyage}|${data.lieu_depart}|${TARIF}FCFA`;
+    new QRCode(document.getElementById('qrCode'), {
+      text: waveLink,
+      width: 156,
+      height: 156,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+
+    // Bouton confirmation
+    document.getElementById('confirmBtn').addEventListener('click', () => {
+      // Générer un numéro de réservation
+      const reservationId = 'NSN-' + Date.now().toString(36).toUpperCase().slice(-6);
+      sessionStorage.setItem('reservation', JSON.stringify({
+        ...data,
+        reservation_id: reservationId,
+        statut: 'En attente de vérification',
+        montant: TARIF,
+        date_reservation: new Date().toISOString()
+      }));
+
+      // Envoyer vers Netlify Forms (formulaire caché)
+      submitToNetlify(data, reservationId);
+    });
+
+    function submitToNetlify(d, resId) {
+      const formData = new FormData();
+      formData.append('form-name', 'reservation');
+      formData.append('prenom', d.prenom || '');
+      formData.append('nom', d.nom || '');
+      formData.append('email', d.email || '');
+      formData.append('telephone', d.telephone || '');
+      formData.append('date_voyage', d.date_voyage || '');
+      formData.append('lieu_depart', d.lieu_depart || '');
+      formData.append('horaire', d.horaire || '');
+      formData.append('reservation_id', resId);
+      formData.append('montant', TARIF);
+
+      fetch('/', { method: 'POST', body: formData })
+        .then(() => window.location.href = 'confirmation.html')
+        .catch(() => window.location.href = 'confirmation.html'); // redirect anyway
+    }
+  </script>
+
+  <!-- Formulaire caché pour Netlify Forms -->
+  <form name="reservation" netlify netlify-honeypot="bot-field" hidden>
+    <input name="prenom" />
+    <input name="nom" />
+    <input name="email" />
+    <input name="telephone" />
+    <input name="date_voyage" />
+    <input name="lieu_depart" />
+    <input name="horaire" />
+    <input name="reservation_id" />
+    <input name="montant" />
+  </form>
+
+</body>
+</html>

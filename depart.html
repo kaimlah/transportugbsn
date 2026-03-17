@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Lieu de départ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🚌 NavetteSN</a>
+    <a href="reservation.html" class="btn-ghost" style="padding:10px 20px;font-size:.9rem;">← Retour</a>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="form-container">
+
+      <div class="form-header">
+        <span class="form-step-label">Étape 2 sur 3</span>
+        <h1>Lieu de départ</h1>
+        <p>Choisissez votre point de prise en charge.</p>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-step done"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <div class="form-card">
+
+        <!-- Résumé passager -->
+        <div id="passengerSummary" style="padding:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;margin-bottom:28px;font-size:.9rem;color:var(--text-muted);">
+          <strong id="passName" style="color:#fff;display:block;margin-bottom:4px;">Passager</strong>
+          <span id="passDate">—</span>
+        </div>
+
+        <form id="departForm">
+          <div class="form-group" style="margin-bottom:0">
+            <label style="margin-bottom:16px;display:block;">Sélectionnez votre arrêt</label>
+
+            <div class="lieu-grid">
+
+              <label class="lieu-card">
+                <input type="radio" name="lieu_depart" value="Campus UGB" required />
+                <div class="lieu-label">
+                  <span class="lieu-icon">🎓</span>
+                  <span class="lieu-name">Campus UGB</span>
+                  <span class="lieu-desc">Entrée principale de l'université</span>
+                </div>
+              </label>
+
+              <label class="lieu-card">
+                <input type="radio" name="lieu_depart" value="Sanar" />
+                <div class="lieu-label">
+                  <span class="lieu-icon">🏥</span>
+                  <span class="lieu-name">Sanar</span>
+                  <span class="lieu-desc">Cité médicale de Sanar</span>
+                </div>
+              </label>
+
+              <label class="lieu-card">
+                <input type="radio" name="lieu_depart" value="Gallèle" />
+                <div class="lieu-label">
+                  <span class="lieu-icon">🏘️</span>
+                  <span class="lieu-name">Gallèle</span>
+                  <span class="lieu-desc">Carrefour central du quartier</span>
+                </div>
+              </label>
+
+              <label class="lieu-card">
+                <input type="radio" name="lieu_depart" value="Saint-Louis" />
+                <div class="lieu-label">
+                  <span class="lieu-icon">🏙️</span>
+                  <span class="lieu-name">Saint-Louis</span>
+                  <span class="lieu-desc">Gare routière centre-ville</span>
+                </div>
+              </label>
+
+            </div>
+
+            <div id="lieuError" class="error-msg" style="display:none;margin-top:8px;">Veuillez choisir un lieu de départ</div>
+          </div>
+
+          <!-- Horaire -->
+          <div class="form-group" style="margin-top:28px;">
+            <label for="horaire">Heure souhaitée</label>
+            <select id="horaire" name="horaire" required>
+              <option value="" disabled selected>Choisir un horaire</option>
+              <option value="06:00">06h00 — Départ matinal</option>
+              <option value="07:00">07h00 — Départ matin</option>
+              <option value="08:00">08h00 — Départ matin</option>
+              <option value="12:00">12h00 — Départ midi</option>
+              <option value="14:00">14h00 — Départ après-midi</option>
+              <option value="17:00">17h00 — Départ fin de journée</option>
+              <option value="19:00">19h00 — Départ soir</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">
+            <span>Continuer — Paiement Wave</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Redirect if no data
+    const data = JSON.parse(sessionStorage.getItem('reservation') || '{}');
+    if (!data.prenom) window.location.href = 'reservation.html';
+
+    // Show summary
+    document.getElementById('passName').textContent = `${data.prenom || ''} ${data.nom || ''}`;
+    if (data.date_voyage) {
+      const d = new Date(data.date_voyage + 'T00:00:00');
+      document.getElementById('passDate').textContent = d.toLocaleDateString('fr-FR', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+    }
+
+    // Restore saved lieu
+    if (data.lieu_depart) {
+      const radio = document.querySelector(`input[value="${data.lieu_depart}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (data.horaire) {
+      document.getElementById('horaire').value = data.horaire;
+    }
+
+    document.getElementById('departForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const lieu = document.querySelector('input[name="lieu_depart"]:checked');
+      const horaire = document.getElementById('horaire');
+      let valid = true;
+
+      if (!lieu) {
+        document.getElementById('lieuError').style.display = 'block';
+        valid = false;
+      } else {
+        document.getElementById('lieuError').style.display = 'none';
+      }
+
+      if (!horaire.value) {
+        horaire.classList.add('input-error');
+        valid = false;
+      } else {
+        horaire.classList.remove('input-error');
+      }
+
+      if (!valid) return;
+
+      sessionStorage.setItem('reservation', JSON.stringify({
+        ...data,
+        lieu_depart: lieu.value,
+        horaire: horaire.value
+      }));
+
+      window.location.href = 'paiement.html';
+    });
+  </script>
+
+</body>
+</html>

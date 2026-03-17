@@ -1,0 +1,20 @@
+[build]
+  publish = "."
+
+# Redirections propres
+[[redirects]]
+  from = "/admin"
+  to = "/admin/login.html"
+  status = 301
+
+# Headers de sécurité
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Netlify Forms — activer les notifications email
+# Allez dans : Netlify Dashboard → Forms → Notifications → Add notification → Email

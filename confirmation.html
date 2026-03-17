@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Confirmation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">🚌 NavetteSN</a>
+  </nav>
+
+  <div class="page-wrapper" style="padding-top:120px;">
+    <div class="form-container confirmation-container">
+
+      <div class="success-icon">✅</div>
+
+      <h1>Réservation enregistrée !</h1>
+      <p>Votre demande a bien été reçue. L'équipe NavetteSN va vérifier votre paiement et vous enverra une confirmation.</p>
+
+      <!-- REÇU -->
+      <div class="receipt-card">
+        <div class="receipt-header">
+          <div>
+            <div class="receipt-title">🎟️ Reçu de réservation</div>
+            <div class="receipt-num" id="receiptNum">#NSN-XXXXXX</div>
+          </div>
+          <div id="receiptStatus" class="status-badge pending">En attente</div>
+        </div>
+
+        <div class="receipt-row">
+          <span class="rlabel">Passager</span>
+          <span class="rvalue" id="rcName">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="rlabel">Email</span>
+          <span class="rvalue" id="rcEmail">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="rlabel">Téléphone</span>
+          <span class="rvalue" id="rcPhone">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="rlabel">Date de voyage</span>
+          <span class="rvalue" id="rcDate">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="rlabel">Lieu de départ</span>
+          <span class="rvalue" id="rcLieu">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="rlabel">Horaire</span>
+          <span class="rvalue" id="rcHoraire">—</span>
+        </div>
+        <div class="receipt-row" style="border-bottom:none;margin-top:8px;padding-top:16px;border-top:1px solid var(--border);">
+          <span class="rlabel" style="font-weight:600;color:var(--text);">Montant</span>
+          <span class="rvalue" style="color:var(--primary);font-size:1.1rem;">2 500 FCFA</span>
+        </div>
+      </div>
+
+      <!-- Message info -->
+      <div style="background:rgba(255,182,39,0.08);border:1px solid rgba(255,182,39,0.25);border-radius:12px;padding:16px 20px;margin-bottom:28px;font-size:.88rem;color:var(--text-muted);line-height:1.6;">
+        <strong style="color:var(--accent);display:block;margin-bottom:6px;">⏳ En attente de vérification</strong>
+        Votre paiement Wave sera vérifié dans les prochaines heures. Vous recevrez un email de confirmation à <strong id="confEmail" style="color:#fff;">votre adresse</strong>.
+      </div>
+
+      <!-- Actions -->
+      <div class="conf-actions">
+        <button onclick="window.print()" class="btn-ghost">
+          🖨️ Imprimer
+        </button>
+        <a href="index.html" class="btn-primary">
+          🏠 Retour à l'accueil
+        </a>
+      </div>
+
+      <!-- Nouvelle réservation -->
+      <div style="text-align:center;margin-top:24px;">
+        <a href="reservation.html" onclick="sessionStorage.clear()" style="color:var(--text-muted);font-size:.85rem;text-decoration:underline;text-underline-offset:3px;">
+          Faire une nouvelle réservation
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Print styles -->
+  <style>
+    @media print {
+      .navbar, .conf-actions, nav { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .receipt-card {
+        border: 1px solid #ccc !important;
+        background: #fff !important;
+        color: #000 !important;
+      }
+      .rlabel { color: #555 !important; }
+      .page-wrapper { padding-top: 20px !important; }
+    }
+  </style>
+
+  <script>
+    const data = JSON.parse(sessionStorage.getItem('reservation') || '{}');
+
+    if (data.reservation_id) {
+      document.getElementById('receiptNum').textContent = '#' + data.reservation_id;
+    }
+
+    document.getElementById('rcName').textContent    = `${data.prenom || ''} ${data.nom || ''}`;
+    document.getElementById('rcEmail').textContent   = data.email || '—';
+    document.getElementById('rcPhone').textContent   = data.telephone || '—';
+    document.getElementById('rcLieu').textContent    = data.lieu_depart || '—';
+    document.getElementById('rcHoraire').textContent = data.horaire || '—';
+    document.getElementById('confEmail').textContent = data.email || 'votre adresse';
+
+    if (data.date_voyage) {
+      const d = new Date(data.date_voyage + 'T00:00:00');
+      document.getElementById('rcDate').textContent = d.toLocaleDateString('fr-FR', {
+        weekday:'long', year:'numeric', month:'long', day:'numeric'
+      });
+    }
+
+    // Animate receipt appearance
+    setTimeout(() => {
+      document.querySelector('.receipt-card').style.animation = 'fadeUp .5s ease both';
+    }, 400);
+  </script>
+
+</body>
+</html>

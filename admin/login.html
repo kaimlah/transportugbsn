@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+  <div class="hero-bg" style="position:fixed;inset:0;z-index:-1;">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="grid-lines"></div>
+  </div>
+
+  <div class="admin-login-wrapper">
+    <div class="admin-login-card">
+      <div class="login-logo">🚌 NavetteSN</div>
+      <div class="login-subtitle">Accès administrateur</div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="username">Identifiant</label>
+          <input type="text" id="username" placeholder="admin" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Mot de passe</label>
+          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="error-msg" style="display:none;margin-bottom:16px;"></div>
+        <button type="submit" class="btn-primary btn-full">Se connecter</button>
+      </form>
+
+      <p style="text-align:center;margin-top:24px;font-size:.8rem;color:var(--text-muted);">
+        <a href="../index.html" style="color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;">← Retour au site</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Redirect if already logged in
+    if (sessionStorage.getItem('admin_logged') === 'true') {
+      window.location.href = 'dashboard.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      const err = document.getElementById('loginError');
+
+      // Simple auth — À remplacer par Netlify Identity ou un vrai backend
+      // Identifiants par défaut : admin / navette2025
+      if (u === 'admin' && p === 'navette2025') {
+        sessionStorage.setItem('admin_logged', 'true');
+        window.location.href = 'dashboard.html';
+      } else {
+        err.style.display = 'block';
+        err.textContent = 'Identifiant ou mot de passe incorrect';
+        document.getElementById('password').value = '';
+        document.getElementById('password').focus();
+      }
+    });
+  </script>
+
+</body>
+</html>

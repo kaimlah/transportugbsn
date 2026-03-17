@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NavetteSN — Dashboard Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-logo">🚌 NavetteSN</div>
+    <div class="sidebar-subtitle">Administration</div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showSection('reservations', this)">
+        <span class="nav-icon">📋</span> Réservations
+      </button>
+      <button class="nav-item" onclick="showSection('stats', this)">
+        <span class="nav-icon">📊</span> Statistiques
+      </button>
+      <button class="nav-item" onclick="showSection('lieux', this)">
+        <span class="nav-icon">📍</span> Lieux de départ
+      </button>
+    </nav>
+
+    <div style="position:absolute;bottom:24px;left:20px;right:20px;">
+      <a href="../index.html" class="nav-item" style="display:flex;color:var(--text-muted);margin-bottom:8px;">
+        <span class="nav-icon">🌐</span> Voir le site
+      </a>
+      <button class="nav-item" onclick="logout()" style="color:var(--error);">
+        <span class="nav-icon">🚪</span> Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main">
+
+    <!-- ===== SECTION RÉSERVATIONS ===== -->
+    <section id="section-reservations">
+      <div class="admin-topbar">
+        <div>
+          <h1>Réservations</h1>
+          <p style="color:var(--text-muted);font-size:.9rem;margin-top:4px;">Gérez toutes les réservations NavetteSN</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="filterStatut" onchange="renderTable()" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:var(--font-body);font-size:.85rem;outline:none;cursor:pointer;">
+            <option value="">Tous les statuts</option>
+            <option value="Confirmé">Confirmés</option>
+            <option value="En attente">En attente</option>
+            <option value="Annulé">Annulés</option>
+          </select>
+          <button class="btn-export" onclick="exportCSV()">
+            ⬇️ Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Stats rapides -->
+      <div class="stats-grid" style="margin-bottom:32px;">
+        <div class="stat-card primary-accent">
+          <div class="stat-card-label">Total réservations</div>
+          <div class="stat-card-value" id="statTotal">0</div>
+          <div class="stat-card-sub">Toutes dates confondues</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Confirmées</div>
+          <div class="stat-card-value" id="statConfirmed" style="color:var(--success);">0</div>
+          <div class="stat-card-sub">Paiement vérifié</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">En attente</div>
+          <div class="stat-card-value" id="statPending" style="color:var(--accent);">0</div>
+          <div class="stat-card-sub">Vérification en cours</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Recettes</div>
+          <div class="stat-card-value" id="statRevenu">0</div>
+          <div class="stat-card-sub">FCFA encaissés</div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="data-table-wrapper">
+        <div class="table-header">
+          <h3>Liste des inscrits</h3>
+          <div class="table-actions">
+            <input class="search-input" id="searchInput" type="text" placeholder="🔍 Rechercher…" oninput="renderTable()" />
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table" id="reservationTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Passager</th>
+                <th>Contact</th>
+                <th>Date voyage</th>
+                <th>Départ</th>
+                <th>Horaire</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <div id="tableEmpty" class="table-empty" style="display:none;">
+          <div style="font-size:2rem;margin-bottom:12px;">📭</div>
+          <p>Aucune réservation pour le moment</p>
+          <p style="font-size:.8rem;margin-top:6px;">Les réservations apparaîtront ici après soumission des formulaires</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== SECTION STATS ===== -->
+    <section id="section-stats" style="display:none;">
+      <div class="admin-topbar">
+        <h1>Statistiques</h1>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card primary-accent">
+          <div class="stat-card-label">Réservations totales</div>
+          <div class="stat-card-value" id="st2Total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Recettes totales</div>
+          <div class="stat-card-value" id="st2Revenu" style="color:var(--success);">0</div>
+          <div class="stat-card-sub">FCFA</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-label">Taux de confirmation</div>
+          <div class="stat-card-value" id="st2Rate">0%</div>
+        </div>
+      </div>
+
+      <div class="data-table-wrapper" style="margin-top:32px;">
+        <div class="table-header"><h3>Réservations par lieu de départ</h3></div>
+        <table class="data-table">
+          <thead><tr><th>Lieu</th><th>Réservations</th><th>Part</th></tr></thead>
+          <tbody id="lieuxStats"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== SECTION LIEUX ===== -->
+    <section id="section-lieux" style="display:none;">
+      <div class="admin-topbar">
+        <h1>Lieux de départ</h1>
+      </div>
+
+      <div class="departures-grid" style="max-width:100%;">
+        <div class="departure-card">
+          <div class="dep-icon">🎓</div>
+          <h3>Campus UGB</h3>
+          <p>Université Gaston Berger — entrée principale</p>
+          <span class="dep-badge">Actif</span>
+        </div>
+        <div class="departure-card">
+          <div class="dep-icon">🏥</div>
+          <h3>Sanar</h3>
+          <p>Cité médicale de Sanar</p>
+          <span class="dep-badge">Actif</span>
+        </div>
+        <div class="departure-card">
+          <div class="dep-icon">🏘️</div>
+          <h3>Gallèle</h3>
+          <p>Carrefour central du quartier</p>
+          <span class="dep-badge">Actif</span>
+        </div>
+        <div class="departure-card featured">
+          <div class="dep-icon">🏙️</div>
+          <h3>Saint-Louis</h3>
+          <p>Gare routière centre-ville</p>
+          <span class="dep-badge">Actif</span>
+        </div>
+      </div>
+
+      <p style="color:var(--text-muted);font-size:.85rem;margin-top:24px;padding:16px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;">
+        💡 Pour modifier les lieux de départ, éditez le fichier <code style="background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;">depart.html</code> et mettez à jour les options dans le formulaire.
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Auth guard
+  if (sessionStorage.getItem('admin_logged') !== 'true') {
+    window.location.href = 'login.html';
+  }
+
+  // ====== DEMO DATA (simulated — à remplacer par un vrai fetch Netlify Forms) ======
+  const DEMO_RESERVATIONS = [
+    { id:'NSN-ABC123', prenom:'Aminata', nom:'Diallo', email:'aminata@ugb.edu.sn', telephone:'+221 77 123 45 67', date_voyage:'2025-07-15', lieu_depart:'Campus UGB', horaire:'07:00', montant:2500, statut:'Confirmé', date_resa:'2025-07-12T10:30:00' },
+    { id:'NSN-DEF456', prenom:'Moussa', nom:'Ndiaye', email:'moussa.n@gmail.com', telephone:'+221 76 234 56 78', date_voyage:'2025-07-15', lieu_depart:'Sanar', horaire:'07:00', montant:2500, statut:'En attente', date_resa:'2025-07-12T11:00:00' },
+    { id:'NSN-GHI789', prenom:'Fatou', nom:'Sow', email:'fatou.sow@yahoo.fr', telephone:'+221 78 345 67 89', date_voyage:'2025-07-16', lieu_depart:'Gallèle', horaire:'08:00', montant:2500, statut:'Confirmé', date_resa:'2025-07-12T14:20:00' },
+    { id:'NSN-JKL012', prenom:'Ibrahima', nom:'Ba', email:'ibrahima.ba@ugb.edu.sn', telephone:'+221 77 456 78 90', date_voyage:'2025-07-17', lieu_depart:'Saint-Louis', horaire:'06:00', montant:2500, statut:'En attente', date_resa:'2025-07-13T09:10:00' },
+    { id:'NSN-MNO345', prenom:'Mariama', nom:'Diop', email:'mariama@hotmail.com', telephone:'+221 76 567 89 01', date_voyage:'2025-07-18', lieu_depart:'Campus UGB', horaire:'17:00', montant:2500, statut:'Annulé', date_resa:'2025-07-13T16:40:00' },
+  ];
+
+  let reservations = [...DEMO_RESERVATIONS];
+
+  function updateStats() {
+    const total = reservations.length;
+    const confirmed = reservations.filter(r => r.statut === 'Confirmé').length;
+    const pending = reservations.filter(r => r.statut === 'En attente').length;
+    const revenu = reservations.filter(r => r.statut === 'Confirmé').reduce((s,r) => s + r.montant, 0);
+
+    document.getElementById('statTotal').textContent     = total;
+    document.getElementById('statConfirmed').textContent = confirmed;
+    document.getElementById('statPending').textContent   = pending;
+    document.getElementById('statRevenu').textContent    = revenu.toLocaleString('fr-FR');
+
+    document.getElementById('st2Total').textContent  = total;
+    document.getElementById('st2Revenu').textContent = revenu.toLocaleString('fr-FR');
+    document.getElementById('st2Rate').textContent   = total ? Math.round(confirmed/total*100) + '%' : '0%';
+
+    // Lieux stats
+    const lieux = {};
+    reservations.forEach(r => { lieux[r.lieu_depart] = (lieux[r.lieu_depart] || 0) + 1; });
+    const lieuxBody = document.getElementById('lieuxStats');
+    lieuxBody.innerHTML = Object.entries(lieux).sort((a,b) => b[1]-a[1]).map(([l,n]) =>
+      `<tr><td>${l}</td><td><strong>${n}</strong></td><td>${total ? Math.round(n/total*100) : 0}%</td></tr>`
+    ).join('');
+  }
+
+  function renderTable() {
+    const query   = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const statut  = document.getElementById('filterStatut')?.value || '';
+
+    const filtered = reservations.filter(r => {
+      const matchSearch = !query || [r.id,r.prenom,r.nom,r.email,r.telephone,r.lieu_depart].some(v => v.toLowerCase().includes(query));
+      const matchStatut = !statut || r.statut === statut;
+      return matchSearch && matchStatut;
+    });
+
+    const body = document.getElementById('tableBody');
+    const empty = document.getElementById('tableEmpty');
+
+    if (!filtered.length) {
+      body.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+
+    empty.style.display = 'none';
+    body.innerHTML = filtered.map(r => {
+      const statusClass = r.statut === 'Confirmé' ? 'paid' : r.statut === 'En attente' ? 'pending' : 'cancelled';
+      const dateVoyage = new Date(r.date_voyage + 'T00:00:00').toLocaleDateString('fr-FR');
+      return `
+        <tr>
+          <td><code style="font-size:.78rem;opacity:.7;">${r.id}</code></td>
+          <td><strong>${r.prenom} ${r.nom}</strong></td>
+          <td style="font-size:.82rem;"><div>${r.email}</div><div style="color:var(--text-muted)">${r.telephone}</div></td>
+          <td>${dateVoyage}</td>
+          <td>${r.lieu_depart}</td>
+          <td>${r.horaire}</td>
+          <td style="font-weight:600;">${r.montant.toLocaleString()} FCFA</td>
+          <td><span class="status-badge ${statusClass}">${r.statut}</span></td>
+          <td>
+            ${r.statut === 'En attente' ? `<button onclick="confirmRes('${r.id}')" style="background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--success);padding:6px 12px;border-radius:6px;font-size:.78rem;cursor:pointer;font-family:var(--font-body);">✓ Confirmer</button>` : ''}
+            ${r.statut !== 'Annulé' ? `<button onclick="cancelRes('${r.id}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:var(--error);padding:6px 12px;border-radius:6px;font-size:.78rem;cursor:pointer;margin-left:4px;font-family:var(--font-body);">✕</button>` : ''}
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  function confirmRes(id) {
+    const r = reservations.find(r => r.id === id);
+    if (r) { r.statut = 'Confirmé'; updateStats(); renderTable(); }
+  }
+
+  function cancelRes(id) {
+    if (!confirm('Annuler cette réservation ?')) return;
+    const r = reservations.find(r => r.id === id);
+    if (r) { r.statut = 'Annulé'; updateStats(); renderTable(); }
+  }
+
+  function exportCSV() {
+    const headers = ['ID','Prénom','Nom','Email','Téléphone','Date voyage','Lieu départ','Horaire','Montant','Statut'];
+    const rows = reservations.map(r => [r.id, r.prenom, r.nom, r.email, r.telephone, r.date_voyage, r.lieu_depart, r.horaire, r.montant, r.statut]);
+    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `navettesn_reservations_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  function showSection(name, btn) {
+    ['reservations','stats','lieux'].forEach(s => {
+      document.getElementById('section-' + s).style.display = s === name ? '' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (name === 'stats') updateStats();
+  }
+
+  function logout() {
+    sessionStorage.removeItem('admin_logged');
+    window.location.href = 'login.html';
+  }
+
+  // Init
+  updateStats();
+  renderTable();
+</script>
+
+</body>
+</html>
