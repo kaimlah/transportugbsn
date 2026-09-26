@@ -200,16 +200,42 @@
     window.location.href = 'login.html';
   }
 
-  // ====== DEMO DATA (simulated — à remplacer par un vrai fetch Netlify Forms) ======
-  const DEMO_RESERVATIONS = [
-    { id:'NSN-ABC123', prenom:'Aminata', nom:'Diallo', email:'aminata@ugb.edu.sn', telephone:'+221 77 123 45 67', date_voyage:'2025-07-15', lieu_depart:'Campus UGB', horaire:'07:00', montant:2500, statut:'Confirmé', date_resa:'2025-07-12T10:30:00' },
-    { id:'NSN-DEF456', prenom:'Moussa', nom:'Ndiaye', email:'moussa.n@gmail.com', telephone:'+221 76 234 56 78', date_voyage:'2025-07-15', lieu_depart:'Sanar', horaire:'07:00', montant:2500, statut:'En attente', date_resa:'2025-07-12T11:00:00' },
-    { id:'NSN-GHI789', prenom:'Fatou', nom:'Sow', email:'fatou.sow@yahoo.fr', telephone:'+221 78 345 67 89', date_voyage:'2025-07-16', lieu_depart:'Gallèle', horaire:'08:00', montant:2500, statut:'Confirmé', date_resa:'2025-07-12T14:20:00' },
-    { id:'NSN-JKL012', prenom:'Ibrahima', nom:'Ba', email:'ibrahima.ba@ugb.edu.sn', telephone:'+221 77 456 78 90', date_voyage:'2025-07-17', lieu_depart:'Saint-Louis', horaire:'06:00', montant:2500, statut:'En attente', date_resa:'2025-07-13T09:10:00' },
-    { id:'NSN-MNO345', prenom:'Mariama', nom:'Diop', email:'mariama@hotmail.com', telephone:'+221 76 567 89 01', date_voyage:'2025-07-18', lieu_depart:'Campus UGB', horaire:'17:00', montant:2500, statut:'Annulé', date_resa:'2025-07-13T16:40:00' },
-  ];
+  // ====== Données chargées depuis Netlify Database ======
+  let reservations = [];
 
-  let reservations = [...DEMO_RESERVATIONS];
+  function mapReservation(r) {
+    return {
+      id: r.reservationCode,
+      prenom: r.prenom,
+      nom: r.nom,
+      email: r.email,
+      telephone: r.telephone,
+      date_voyage: r.dateVoyage,
+      lieu_depart: r.lieuDepart,
+      horaire: r.horaire,
+      montant: r.montant,
+      statut: r.statut,
+      date_resa: r.createdAt
+    };
+  }
+
+  async function loadReservations() {
+    try {
+      const res = await fetch('/api/reservations');
+      if (!res.ok) throw new Error('Échec du chargement');
+      const data = await res.json();
+      reservations = data.map(mapReservation);
+    } catch (err) {
+      reservations = [];
+      const empty = document.getElementById('tableEmpty');
+      empty.style.display = 'block';
+      const [msg, hint] = empty.querySelectorAll('p');
+      msg.textContent = 'Impossible de charger les réservations';
+      hint.textContent = 'Vérifiez la connexion à la base de données et réessayez.';
+    }
+    updateStats();
+    renderTable();
+  }
 
   function updateStats() {
     const total = reservations.length;
@@ -276,15 +302,35 @@
     }).join('');
   }
 
-  function confirmRes(id) {
-    const r = reservations.find(r => r.id === id);
-    if (r) { r.statut = 'Confirmé'; updateStats(); renderTable(); }
+  async function confirmRes(id) {
+    try {
+      const res = await fetch('/api/reservations/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statut: 'Confirmé' })
+      });
+      if (!res.ok) throw new Error('Échec de la mise à jour');
+      const r = reservations.find(r => r.id === id);
+      if (r) { r.statut = 'Confirmé'; updateStats(); renderTable(); }
+    } catch (err) {
+      alert('Impossible de confirmer cette réservation.');
+    }
   }
 
-  function cancelRes(id) {
+  async function cancelRes(id) {
     if (!confirm('Annuler cette réservation ?')) return;
-    const r = reservations.find(r => r.id === id);
-    if (r) { r.statut = 'Annulé'; updateStats(); renderTable(); }
+    try {
+      const res = await fetch('/api/reservations/' + encodeURIComponent(id), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statut: 'Annulé' })
+      });
+      if (!res.ok) throw new Error('Échec de la mise à jour');
+      const r = reservations.find(r => r.id === id);
+      if (r) { r.statut = 'Annulé'; updateStats(); renderTable(); }
+    } catch (err) {
+      alert("Impossible d'annuler cette réservation.");
+    }
   }
 
   function exportCSV() {
@@ -313,8 +359,7 @@
   }
 
   // Init
-  updateStats();
-  renderTable();
+  loadReservations();
 </script>
 
 </body>
