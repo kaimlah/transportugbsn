@@ -49,14 +49,16 @@ Ex: `navetteugb.sn`
 
 ---
 
-## 📬 Configurer les notifications de réservation (Netlify Forms)
+## 🗄️ Stockage des réservations (Netlify Database)
 
-1. Déployez d'abord le site
-2. Dans Netlify Dashboard → **Forms** → vous verrez le formulaire "reservation"
-3. Allez dans **Form notifications** → **Add notification** → **Email notification**
-4. Entrez votre email : les réservations vous seront envoyées automatiquement !
+Les réservations sont enregistrées dans une base Postgres gérée par Netlify (Netlify Database), via une fonction
+serverless (`netlify/functions/reservations.mts`) exposée sur `/api/reservations`.
 
-Vous pouvez aussi voir TOUTES les soumissions dans : Netlify → Forms → reservation
+- Le formulaire de paiement (`paiement.html`) enregistre chaque réservation via un `POST /api/reservations`.
+- Le tableau de bord admin (`admin/dashboard.html`) charge les réservations réelles via `GET /api/reservations`
+  et peut confirmer/annuler une réservation via `PATCH /api/reservations/:id`.
+- Le schéma des tables est défini dans `db/schema.ts` (Drizzle ORM). Pour toute modification de schéma, régénérez
+  une migration avec `npx drizzle-kit generate --name <description>`.
 
 ---
 
@@ -92,22 +94,6 @@ Pour une vraie sécurité, utilisez **Netlify Identity** (gratuit jusqu'à 1000 
 
 ---
 
-## 📊 Récupérer les vraies données des réservations
-
-Le tableau de bord admin affiche des données de démonstration.
-Pour voir les VRAIES réservations soumises via le formulaire :
-
-**Option 1 — Netlify Forms (simple) :**
-1. Allez dans Netlify Dashboard → Forms
-2. Cliquez sur "reservation"
-3. Téléchargez en CSV ou consultez en ligne
-
-**Option 2 — Connexion Supabase (avancé) :**
-1. Créez un compte sur https://supabase.com (gratuit)
-2. Créez une table `reservations` avec les colonnes du formulaire
-3. Utilisez l'API Supabase dans `paiement.html` pour enregistrer les données
-4. Mettez à jour `dashboard.html` pour fetch les données depuis Supabase
-
 ---
 
 ## 🎨 Personnalisation
@@ -132,9 +118,8 @@ Dans `assets/css/style.css`, modifiez les variables CSS :
 
 - [ ] Remplacer le numéro Wave dans `paiement.html`
 - [ ] Changer le mot de passe admin dans `admin/login.html`
-- [ ] Configurer les notifications email dans Netlify Forms
 - [ ] Tester le parcours complet : accueil → inscription → départ → paiement → confirmation
-- [ ] Vérifier le formulaire caché Netlify dans `paiement.html`
+- [ ] Vérifier que les réservations apparaissent bien dans le dashboard admin (Netlify Database)
 - [ ] Optionnel : configurer un vrai nom de domaine
 
 ---
@@ -143,8 +128,8 @@ Dans `assets/css/style.css`, modifiez les variables CSS :
 
 | Outil | Usage | Gratuit |
 |-------|-------|---------|
-| **Netlify** | Hébergement statique | ✅ Oui |
-| **Netlify Forms** | Collecte des réservations | ✅ 100 soumissions/mois gratuit |
+| **Netlify** | Hébergement statique + fonctions | ✅ Oui |
+| **Netlify Database** | Stockage des réservations (Postgres) | ✅ Oui |
 | **QRCode.js** | Génération QR code Wave | ✅ Open source |
 | **Google Fonts** | Typographies Syne + DM Sans | ✅ Oui |
 | HTML/CSS/JS pur | Frontend | ✅ Toujours |

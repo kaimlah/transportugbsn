@@ -130,51 +130,50 @@
 
     // Bouton confirmation
     document.getElementById('confirmBtn').addEventListener('click', () => {
-      // Générer un numéro de réservation
-      const reservationId = 'NSN-' + Date.now().toString(36).toUpperCase().slice(-6);
-      sessionStorage.setItem('reservation', JSON.stringify({
-        ...data,
-        reservation_id: reservationId,
-        statut: 'En attente de vérification',
-        montant: TARIF,
-        date_reservation: new Date().toISOString()
-      }));
-
-      // Envoyer vers Netlify Forms (formulaire caché)
-      submitToNetlify(data, reservationId);
+      const btn = document.getElementById('confirmBtn');
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'Enregistrement…';
+      saveReservation(data);
     });
 
-    function submitToNetlify(d, resId) {
-      const formData = new FormData();
-      formData.append('form-name', 'reservation');
-      formData.append('prenom', d.prenom || '');
-      formData.append('nom', d.nom || '');
-      formData.append('email', d.email || '');
-      formData.append('telephone', d.telephone || '');
-      formData.append('date_voyage', d.date_voyage || '');
-      formData.append('lieu_depart', d.lieu_depart || '');
-      formData.append('horaire', d.horaire || '');
-      formData.append('reservation_id', resId);
-      formData.append('montant', TARIF);
-
-      fetch('/', { method: 'POST', body: formData })
-        .then(() => window.location.href = 'confirmation.html')
-        .catch(() => window.location.href = 'confirmation.html'); // redirect anyway
+    function saveReservation(d) {
+      fetch('/api/reservations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prenom: d.prenom || '',
+          nom: d.nom || '',
+          email: d.email || '',
+          telephone: d.telephone || '',
+          dateVoyage: d.date_voyage || '',
+          lieuDepart: d.lieu_depart || '',
+          horaire: d.horaire || '',
+          montant: TARIF
+        })
+      })
+        .then(res => {
+          if (!res.ok) throw new Error('Échec de l\'enregistrement');
+          return res.json();
+        })
+        .then(created => {
+          sessionStorage.setItem('reservation', JSON.stringify({
+            ...d,
+            reservation_id: created.reservationCode,
+            statut: created.statut,
+            montant: TARIF,
+            date_reservation: created.createdAt
+          }));
+          window.location.href = 'confirmation.html';
+        })
+        .catch(() => {
+          const btn = document.getElementById('confirmBtn');
+          btn.disabled = false;
+          btn.querySelector('span').textContent = "J'ai effectué le paiement ✓";
+          alert("Une erreur est survenue lors de l'enregistrement de votre réservation. Merci de réessayer.");
+        });
     }
   </script>
 
-  <!-- Formulaire caché pour Netlify Forms -->
-  <form name="reservation" netlify netlify-honeypot="bot-field" hidden>
-    <input name="prenom" />
-    <input name="nom" />
-    <input name="email" />
-    <input name="telephone" />
-    <input name="date_voyage" />
-    <input name="lieu_depart" />
-    <input name="horaire" />
-    <input name="reservation_id" />
-    <input name="montant" />
-  </form>
 
 </body>
 </html>
